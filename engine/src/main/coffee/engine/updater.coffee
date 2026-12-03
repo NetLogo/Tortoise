@@ -88,14 +88,14 @@ module.exports =
       @_reportDrawingEvent({ type: "draw-raster", raster })
       return
 
-    # (Number, Number, Number, Number, RGB, String, String) => Unit
-    registerTurtleStamp: (x, y, size, heading, color, shapeName) =>
-      @_reportDrawingEvent({ type: "stamp-image", agentType: "turtle", stamp: { x, y, size, heading, color, shapeName } })
+    # (Number, Number, Number, Number, RGB, String, Boolean) => Unit
+    registerTurtleStamp: (x, y, size, heading, color, shapeName, erase) =>
+      @_reportDrawingEvent({ type: "stamp-image", agentType: "turtle", stamp: { x, y, size, heading, color, shapeName, erase } })
       return
 
-    # (Number, Number, Number, Number, Number, Number, Number, RGB, String, Number, Boolean, Number, Boolean, String) => Unit
-    registerLinkStamp: (x1, y1, x2, y2, midpointX, midpointY, heading, color, shapeName, thickness, isDirected, size, isHidden) =>
-      @_reportDrawingEvent({ type: "stamp-image", agentType: "link", stamp: { x1, y1, x2, y2, midpointX, midpointY, heading, color, shapeName, thickness, 'directed?': isDirected, size, 'hidden?': isHidden } })
+    # (Number, Number, Number, Number, Number, Number, Number, RGB, String, Number, Boolean, Number, Boolean, Boolean, Number) => Unit
+    registerLinkStamp: (x1, y1, x2, y2, midpointX, midpointY, heading, color, shapeName, thickness, isDirected, size, isHidden, erase, destinationSize) =>
+      @_reportDrawingEvent({ type: "stamp-image", agentType: "link", stamp: { x1, y1, x2, y2, midpointX, midpointY, heading, color, shapeName, thickness, 'directed?': isDirected, size, 'hidden?': isHidden, erase, destinationSize } })
       return
 
     # (UpdateEntry, Number) => Unit

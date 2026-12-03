@@ -33,7 +33,7 @@ module.exports =
     # type GenTurtleFunc      = (Number, Number, Number, Number, Breed, String, Number, Boolean, Number, String, PenManager) => Turtle
     # type IDSet              = Object[ID, Boolean]
     # type RegLineDrawFunc    = (Number, Number, Number, Number, Boolean, Boolean, RGB, Number, String, String) => Unit
-    # type RegTurtleStampFunc = (Number, Number, Number, Number, RGB, String, String) => Unit
+    # type RegTurtleStampFunc = (Number, Number, Number, Number, RGB, String, Boolean) => Unit
 
     agentBit: AgentKinds.Turtle # Int
 
@@ -430,7 +430,7 @@ module.exports =
 
     # (StampMode) => Unit
     _drawStamp: (mode) ->
-      @_registerTurtleStamp(@xcor, @ycor, @_size, @_heading, ColorModel.colorToList(@_color), @_getShape(), mode.name)
+      @_registerTurtleStamp(@xcor, @ycor, @_size, @_heading, ColorModel.colorToList(@_color), @_getShape(), mode is StampErase)
       return
 
     # (Number, Number, Number) => Unit

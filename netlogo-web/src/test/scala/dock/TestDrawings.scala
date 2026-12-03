@@ -45,6 +45,7 @@ class TestDrawings extends DockingSuite {
     testCommand("crt 1 [ stamp fd 1 stamp ]")
     testCommand("crt 1 [ stamp fd 1 stamp ]")
     testCommand("ask turtles [ set heading random 360 fd 10 stamp fd 5 stamp fd -5 stamp ]")
+    testCommand("ask turtles [ set size 3 stamp-erase ]")
   }
 
   test("link stamps") { implicit fixture => import fixture._
@@ -58,6 +59,17 @@ class TestDrawings extends DockingSuite {
     testCommand("ask links [ stamp ]")
     testCommand("ask turtles [ right 20 fd 5 ]")
     testCommand("ask links [ stamp ]")
+    testCommand("ask turtles [ set size 3 ]")
+    testCommand("ask links [ stamp ]")
+    testCommand("ask links [ stamp-erase ]")
+  }
+
+  test("directed link stamps") { implicit fixture => import fixture._
+    testCommand("crt 2 [ set size 2 ]")
+    testCommand("ask turtle 0 [ create-link-to turtle 1 ]")
+    testCommand("ask turtle 1 [ set size 4 ]")
+    testCommand("ask links [ stamp ]")
+    testCommand("ask links [ stamp-erase ]")
   }
 
   test("drawing layer chaos") { implicit fixture => import fixture._

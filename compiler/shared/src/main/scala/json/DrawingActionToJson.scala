@@ -134,7 +134,8 @@ class StampImageConverter(override protected val target: StampImage) extends Dra
             "size"      -> JsDouble(size),
             "x"         -> JsDouble(x),
             "y"         -> JsDouble(y),
-            "shapeName" -> JsString(shapeName)
+            "shapeName" -> JsString(shapeName),
+            "erase"     -> JsBool(erase)
           ))
 
         ("turtle", obj)
@@ -155,7 +156,9 @@ class StampImageConverter(override protected val target: StampImage) extends Dra
             "thickness" -> JsDouble(thickness),
             "directed?" -> JsBool(isDirected),
             "size"      -> JsDouble(size),
-            "hidden?"   -> JsBool(isHidden)
+            "hidden?"         -> JsBool(isHidden),
+            "erase"           -> JsBool(erase),
+            "destinationSize" -> JsDouble(destinationSize)
           ))
 
         ("link", obj)

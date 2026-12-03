@@ -24,7 +24,7 @@ StampErase = new StampMode("erase")
 module.exports =
   class Link
 
-    # type RegLinkStampFunc = (Number, Number, Number, Number, Number, Number, Number, RGB, String, Number, String) => Unit
+    # type RegLinkStampFunc = (Number, Number, Number, Number, Number, Number, Number, RGB, String, Number, Boolean, Number, Boolean, Boolean, Number) => Unit
 
     agentBit: AgentKinds.Link # Int
 
@@ -211,7 +211,7 @@ module.exports =
       midX  = @getMidpointX()
       midY  = @getMidpointY()
 
-      @_registerLinkStamp(e1x, e1y, e2x, e2y, midX, midY, stampHeading, color, @_shape, @_thickness, @isDirected, @getSize(), @_isHidden, mode.name)
+      @_registerLinkStamp(e1x, e1y, e2x, e2y, midX, midY, stampHeading, color, @_shape, @_thickness, @isDirected, @getSize(), @_isHidden, mode is StampErase, @end2._size)
       return
 
     # Unit -> Unit
