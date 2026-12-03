@@ -1,6 +1,7 @@
 # (C) Uri Wilensky. https://github.com/NetLogo/Tortoise
 
 { Pen }    = require('./pen')
+NLMath     = require('util/nlmath')
 StrictMath = require('shim/strictmath')
 
 { filter, forEach, isEmpty, map, maxBy, toObject, zip } = require('brazierjs/array')
@@ -255,6 +256,14 @@ module.exports = class Plot
   # The below functions `_prettyRange()` and `_expandRange()` are copied directly from the NetLogo desktop versions.
   # More comments on them are in that repo.  -Jeremy B May 2025
 
+  # (Number, Number) -> Number
+  _approximateLimit: (rawLimit, range) ->
+    places = 3 - Math.floor(Math.log10(range))
+    if rawLimit < 0
+      -NLMath.precision(Math.abs(rawLimit), places)
+    else
+      NLMath.precision(rawLimit, places)
+
   # (Number) -> Number
   _prettyRange: (range) ->
     tmag = Math.pow(10, Math.floor(Math.log10(range)) - 1) * 2
@@ -269,12 +278,14 @@ module.exports = class Plot
     if tempValue < 0
       tempRange = tempMax - tempValue
       newRange = @_prettyRange(tempRange)
-      newMin = (tempMax - newRange) - shift
+      rawMin = (tempMax - newRange) - shift
+      newMin = @_approximateLimit(rawMin, tempRange)
       newMin
     else
       tempRange = tempValue - tempMin
       newRange  = @_prettyRange(tempRange)
-      newMax    = (newRange + tempMin) - shift
+      rawMax    = (newRange + tempMin) - shift
+      newMax    = @_approximateLimit(rawMax, tempRange)
       newMax
 
   # Histograms can only change the size of the plot by increasing the maximum Y value
