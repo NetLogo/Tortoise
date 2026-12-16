@@ -22,7 +22,7 @@ The following lists the JavaScript runtime libraries used by Tortoise and the li
   * **Tone.js** [[source](https://github.com/Tonejs/Tone.js)] [[license](https://opensource.org/licenses/MIT)]
   * **vectorious** [[source](https://github.com/mateogianolio/vectorious)] [[license](https://opensource.org/licenses/MIT)]
 
-Key Scala libraries include **scalaz**, **play-json**, and **Scala.js**.
+Key Scala libraries include **play-json** and **Scala.js**.
 
 ## Requirements
 

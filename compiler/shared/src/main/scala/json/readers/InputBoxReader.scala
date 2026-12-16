@@ -2,8 +2,7 @@
 
 package org.nlogo.tortoise.compiler.json
 
-import scalaz._
-import scalaz.Validation.FlatMap.ValidationFlatMapRequested
+import org.nlogo.tortoise.compiler.utils.Validation.ValidationNel
 
 import org.nlogo.tortoise.compiler.json.JsonReader
 

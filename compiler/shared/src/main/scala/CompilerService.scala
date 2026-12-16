@@ -25,7 +25,7 @@ object CompilerService {
 
     val compiler = new Compiler()
 
-    val model = CompiledModel.fromNlogoContents(nlogo, compiler).valueOr( (e) => { throw e.head })
+    val model = CompiledModel.fromNlogoContents(nlogo, compiler).fold( (e) => { throw e.head }, identity)
 
     // scalastyle:off regex
     println(model.compiledCode)

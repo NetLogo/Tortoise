@@ -17,8 +17,8 @@ import
   org.nlogo.tortoise.compiler.utils.CompilerErrors
 
 import
-  scalaz.{ Apply, Scalaz, Success, ValidationNel },
-    Scalaz.ToValidationOps
+  org.nlogo.tortoise.compiler.utils.Validation,
+    Validation.{ ValidationOps, ValidationNel }
 
 import
   WidgetCompilation._
@@ -46,7 +46,7 @@ class WidgetCompiler(
         val compiledUpdate = compileInPlotContext(p.updateCode, cleanDisplay).contextualizeError("plot", cleanDisplay, "update")
 
         val compilation =
-          Apply[ExceptionValidation].apply2(compiledSetup, compiledUpdate)(
+          Validation.apply2(compiledSetup, compiledUpdate)(
             PlotWidgetCompilation(_, _, p.pens.map(compilePen(cleanDisplay))))
         new CompiledPlot(p, cleanDisplay, compilation)
 
@@ -105,7 +105,7 @@ class WidgetCompiler(
     val sanitized       = sanitizeSource(b.source.getOrElse(""))
     val (asked, offset) = askWithKind(b.buttonKind.toString.toUpperCase)(sanitized)
     compileCommand(asked)
-      .leftMap(_.map {
+      .left.map(_.map {
         case ce: CompilerException => SourceRebaser.rebase(ce, offset)
         case e                     => e
       })
@@ -129,7 +129,7 @@ class WidgetCompiler(
     val max  = sliderError("max",  s.max)
     val step = sliderError("step", s.step)
 
-    Apply[ExceptionValidation].apply3(min, max, step)(SliderCompilation.apply)
+    Validation.apply3(min, max, step)(SliderCompilation.apply)
   }
 
   private def compilePen(ownerName: String)(pen: Pen): CompiledPen = {
@@ -140,7 +140,7 @@ class WidgetCompiler(
     val setup  = comp("setup",  pen.setupCode)
     val update = comp("update", pen.updateCode)
 
-    new CompiledPen(pen, Apply[ExceptionValidation].apply2(setup, update)(UpdateableCompilation.apply))
+    new CompiledPen(pen, Validation.apply2(setup, update)(UpdateableCompilation.apply))
   }
 
   private def compileInPlotContext(code: String, plotNameRaw: String, penNameOpt: Option[String] = None): CompiledStringV = {
@@ -173,9 +173,9 @@ object WidgetCompiler {
         new JavascriptObject().addObjectProperties(compiledWidget.toJsonObj.asInstanceOf[JsObject])
 
       compiledWidget match {
-        case CompiledWidget(_: Monitor, Success(comp: SourceCompilation)) =>
+        case CompiledWidget(_: Monitor, Right(comp: SourceCompilation)) =>
           comp.fold(javascriptObject)(addCompiledField(monitorRenames))
-        case CompiledWidget(_:  Slider,  Success(comp: SliderCompilation)) =>
+        case CompiledWidget(_:  Slider,  Right(comp: SliderCompilation)) =>
           comp.fold(javascriptObject)(addCompiledField(sliderRenames))
         case _ => javascriptObject
       }
@@ -191,7 +191,7 @@ object WidgetCompiler {
   implicit class ValidationContextualizer(validation: CompiledStringV) {
     def contextualizeError(widgetType: String, widgetName: String, widgetField: String): CompiledStringV = {
       val context = s"$widgetType '$widgetName' - $widgetType.$widgetField"
-      validation.leftMap(_.map {
+      validation.left.map(_.map {
         case ce: CompilerException =>
           new WidgetCompilerException( s"$context: ${ce.getMessage}", ce.start, ce.end, ce.filename
                                      , widgetType, widgetName, widgetField)

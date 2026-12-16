@@ -19,11 +19,6 @@ import
       JsonLibrary.{ Native => NativeJson, toTortoise },
       TortoiseJson._
 
-import
-  scalaz.{ Validation, syntax },
-    Validation.FlatMap.ValidationFlatMapRequested,
-    syntax.foldable._
-
 @JSExportTopLevel("Converter")
 object LiteralConverter {
 
@@ -83,8 +78,8 @@ object LiteralConverter {
       s"$header$runString\nend"
 
     val jsV = for {
-      tortoiseReq   <- JsonReader.read[JsObject](toTortoise(compilationRequest)).leftMap(_.map(s => FailureString(s)))
-      parsedReq     <- CompilationRequest.read(tortoiseReq).leftMap(_.map(FailureString.apply))
+      tortoiseReq   <- JsonReader.read[JsObject](toTortoise(compilationRequest)).left.map(_.map(s => FailureString(s)))
+      parsedReq     <- CompilationRequest.read(tortoiseReq).left.map(_.map(FailureString.apply))
       model         =  parsedReq.toModel
       compiledModel <- CompiledModel.fromModel(model, compiler)
       jsV           <- compiledModel.compileRunProcedure(code, isRunResult, header.length)

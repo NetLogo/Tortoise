@@ -12,8 +12,8 @@ class TestCheckSyntax extends SimpleSuite {
 
   private def checkSyntax(fixture: SimpleFixture, args: String): String = {
     val model         = Model(code = "", widgets = List(View.square(1)))
-    val compiledModel = CompiledModel.fromModel(model, compiler) valueOr
-      ((nel) => throw new Exception(s"This test is seriously borked: ${nel.list.toList.mkString}"))
+    val compiledModel = CompiledModel.fromModel(model, compiler).fold(
+      (nel) => throw new Exception(s"This test is seriously borked: ${nel.toList.mkString}"), identity)
     fixture.eval(compiledModel.compiledCode)
     fixture.eval(s"ProcedurePrims.checkSyntax($args)").toString
   }

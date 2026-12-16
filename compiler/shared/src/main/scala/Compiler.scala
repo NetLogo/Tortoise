@@ -18,8 +18,8 @@ import
     parse.FrontEnd
 
 import
-  scalaz.{ NonEmptyList, Scalaz, ValidationNel },
-    Scalaz.ToValidationOps
+  org.nlogo.tortoise.compiler.utils.{ NonEmptyList, Validation },
+    Validation.{ ValidationOps, ValidationNel }
 
 import CompilerFlags.WidgetPropagation
 import TortoiseSymbol.JsStatement
@@ -64,7 +64,7 @@ class Compiler {
     import result.model
 
     val cesError          = (ces: NonEmptyList[CompilerException]) =>
-      s"""modelConfig.dialog.notify("Error(s) in interface global init: ${ces.map(_.getMessage).list.toList.mkString(", ")}")"""
+      s"""modelConfig.dialog.notify("Error(s) in interface global init: ${ces.map(_.getMessage).toList.mkString(", ")}")"""
     val globalCommands    = (v: ValidationNel[CompilerException, String]) => v.fold(cesError, identity)
     val init              = new RuntimeInit(
       result.program
@@ -179,8 +179,8 @@ class Compiler {
     val compiledWidgets =
       {
         val flags             = compilerFlags.copy(propagationStyle = WidgetPropagation)
-        val compileStoppableV = validate(s => compileCommands(s, procedures, program)(using flags)) andThen (_.leftMap(_.map(ex => ex: Exception)))
-        val compileReporterV  = validate(s => compileReporter(s, procedures, program))              andThen (_.leftMap(_.map(ex => ex: Exception)))
+        val compileStoppableV = validate(s => compileCommands(s, procedures, program)(using flags)) andThen (_.left.map(_.map(ex => ex: Exception)))
+        val compileReporterV  = validate(s => compileReporter(s, procedures, program))              andThen (_.left.map(_.map(ex => ex: Exception)))
         new WidgetCompiler(compileStoppableV, compileReporterV).compileWidgets(model.widgets)
       }
 

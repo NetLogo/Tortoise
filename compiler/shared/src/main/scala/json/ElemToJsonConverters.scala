@@ -10,8 +10,7 @@ import
   TortoiseJson.{ fields, JsArray, JsBool, JsField, JsInt, JsObject, JsString }
 
 import
-  scalaz.{ Scalaz, ValidationNel },
-    Scalaz.ToValidationOps
+  org.nlogo.tortoise.compiler.utils.Validation.{ ValidationOps, ValidationNel }
 
 import
   scala.language.implicitConversions

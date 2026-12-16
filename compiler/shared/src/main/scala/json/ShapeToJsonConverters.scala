@@ -10,8 +10,7 @@ import
     Shape.{ Element, LinkLine, LinkShape, VectorShape }
 
 import
-  scalaz.{ Scalaz, ValidationNel },
-    Scalaz.ToValidationOps
+  org.nlogo.tortoise.compiler.utils.Validation.{ ValidationOps, ValidationNel }
 
 import
   scala.language.implicitConversions

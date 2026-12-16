@@ -110,11 +110,9 @@ check absenceOfPackageCycles > 1 in org.nlogo.tortoise.*
 
 [scalajs-js] = scala.scalajs.js.*
 
-[scalaz] = scalaz.*
-
 [testing] = org.scalatest.* org.scalautils.* org.scalactic.* org.scalacheck.* org.jmock.* org.hamcrest.* org.nlogo.headless.test.* scalatags.*
 
-[libs] = [stdlib-j] [stdlib-s] [headless-AWT] [play-json] [scalajs-js] [scalaz] [testing]
+[libs] = [stdlib-j] [stdlib-s] [headless-AWT] [play-json] [scalajs-js] [testing]
 """)
     }
 

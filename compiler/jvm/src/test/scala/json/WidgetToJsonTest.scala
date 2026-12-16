@@ -9,7 +9,7 @@ import
   org.scalatest.funsuite.AnyFunSuite
 
 import
-  scalaz.Scalaz.ToValidationOps
+  org.nlogo.tortoise.compiler.utils.Validation.ValidationOps
 
 import
   TortoiseJson.{ fields, JsNull, JsObject, JsString }
@@ -31,7 +31,7 @@ class WidgetToJsonTest extends AnyFunSuite {
 
       test(s"reads $name") {
         val readWidget = WidgetToJson.read(json)
-        assert(readWidget.isSuccess, readWidget)
+        assert(readWidget.isRight, readWidget)
         assertResult(widget.successNel[String])(readWidget)
       }
 

@@ -21,7 +21,8 @@ import
   }
 
 import
-  scalaz.{ NonEmptyList, ValidationNel }
+  org.nlogo.tortoise.compiler.utils.{ NonEmptyList, Validation },
+    Validation.ValidationNel
 
 import
   scala.language.implicitConversions
@@ -76,7 +77,7 @@ object CompiledWidget {
       fields(
         "compilation" -> JsObject(fields(
           "success"  -> JsBool(false),
-          "messages" -> JsArray(errors.list.toList.map(WidgetCompilation.compileError2Json.apply))))))
+          "messages" -> JsArray(errors.toList.map(WidgetCompilation.compileError2Json.apply))))))
 
   private def decorateSuccess(javascriptObject: JsObject)(success: WidgetCompilation): JsObject =
     JsObject(

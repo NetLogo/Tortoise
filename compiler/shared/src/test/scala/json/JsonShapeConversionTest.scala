@@ -21,7 +21,7 @@ import
   scala.collection.immutable.ListMap
 
 import
-  scalaz.ValidationNel
+  org.nlogo.tortoise.compiler.utils.Validation.ValidationNel
 
 import
   ShapeToJsonConverters._
@@ -163,7 +163,7 @@ class JsonShapeConversionTest extends AnyFunSuite with ScalaCheckDrivenPropertyC
         test(s"fails validation for invalid $name") {
           forAll(genInvalidJson) { j =>
             val deserializedV = reader(j)
-            assert(deserializedV.isFailure)
+            assert(deserializedV.isLeft)
           }
         }
     }
@@ -188,7 +188,7 @@ class JsonShapeConversionTest extends AnyFunSuite with ScalaCheckDrivenPropertyC
     forAll(genVectorShapeList) {
       vsList =>
         val res = readVectorShapes(vsList)
-        assert(res.isSuccess)
+        assert(res.isRight)
     }
   }
 
@@ -196,7 +196,7 @@ class JsonShapeConversionTest extends AnyFunSuite with ScalaCheckDrivenPropertyC
     forAll(gen) { e =>
       val serialized = ev(e).toJsonObj
       val deserializedV = deserialize(serialized)
-      assert(deserializedV.isSuccess, s"""|deserialization on input:
+      assert(deserializedV.isRight, s"""|deserialization on input:
                                           |$serialized
                                           |failed with error:
                                           |${deserializedV.swap.getOrElse("")}""".stripMargin)

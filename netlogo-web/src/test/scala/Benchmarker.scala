@@ -15,9 +15,6 @@ import
     sc.mutable.Queue
 
 import
-  scalaz.Validation.FlatMap.ValidationFlatMapRequested
-
-import
   org.nlogo.tortoise.compiler.CompiledModel
 
 import
@@ -202,7 +199,7 @@ object Benchmarker {
             } yield s"${model.compiledCode};$caJS;$seedJS;$timerJS;$setupJS;(function() { $repeatJS; })();$resultJS;"
           }
 
-          val js = jsV.valueOr( (e) => throw e.head )
+          val js = jsV.fold( (e) => throw e.head, identity )
 
           val results = enginesAndEvals.toSeq map {
             case (engine, f) => {

@@ -4,8 +4,7 @@ package org.nlogo.tortoise.compiler
 
 import CompiledModel.CompileResult
 
-import scalaz.{ ValidationNel, Scalaz },
-  Scalaz.ToValidationOps
+import org.nlogo.tortoise.compiler.utils.Validation.{ ValidationOps, ValidationNel }
 
 case class ModelCompilation(
   model:     ValidationNel[TortoiseFailure, CompiledModel],

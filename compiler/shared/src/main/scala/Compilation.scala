@@ -7,7 +7,7 @@ import
     FrontEndInterface.ProceduresMap
 
 import
-  scalaz.ValidationNel
+  org.nlogo.tortoise.compiler.utils.Validation.ValidationNel
 
 case class Compilation(
   compiledProcedures:      Seq[CompiledProcedure],

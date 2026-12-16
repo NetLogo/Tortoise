@@ -6,7 +6,7 @@ import
   org.scalatest.funsuite.AnyFunSuite
 
 import
-  scalaz.NonEmptyList
+  org.nlogo.tortoise.compiler.utils.NonEmptyList
 
 import
   org.nlogo.core.{ CompilerException, Model => CModel, View }
@@ -41,7 +41,7 @@ class CompiledModelTest extends AnyFunSuite {
   }
 
   test("invalid model from nlogo") {
-    assert(CompiledModel.fromNlogoXMLContents("", compiler).isFailure)
+    assert(CompiledModel.fromNlogoXMLContents("", compiler).isLeft)
   }
 
   test("model with unimplemented primitives can be compiled") {
@@ -126,7 +126,7 @@ class CompiledModelTest extends AnyFunSuite {
                       genActualValidation: (String) => CompileResult[String]): Unit = {
     val expectedCode = genExpectedStr(code)
     val actualCode   =
-      genActualValidation(code).valueOr( (e) => fail(codeFailedWithError(code, e.head)) )
+      genActualValidation(code).fold( (e) => fail(codeFailedWithError(code, e.head)), identity )
     assertResult(expectedCode)(actualCode)
     ()
   }
@@ -139,8 +139,8 @@ class CompiledModelTest extends AnyFunSuite {
       case expectedEx: CompilerException =>
         genActualValidation(code).fold(
           {
-            case NonEmptyList(head, _) => assertSameException(expectedEx, head)
-            case nel                   => fail(codeGaveMoreThanOneError(code, nel))
+            case NonEmptyList(head, Nil) => assertSameException(expectedEx, head)
+            case nel                     => fail(codeGaveMoreThanOneError(code, nel))
           },
           result => fail(badCodeCompiledTo(code, result))
         )
@@ -155,7 +155,7 @@ class CompiledModelTest extends AnyFunSuite {
   }
 
   private def unsafeGenModelFromCode(code: String): CompiledModel =
-    CompiledModel.fromCode(code, compiler).valueOr( (e) => throw e.head )
+    CompiledModel.fromCode(code, compiler).fold( (e) => throw e.head, identity )
 
   private val codeToModel = (code: String) =>
     CModel(code, List(View.square(16)))

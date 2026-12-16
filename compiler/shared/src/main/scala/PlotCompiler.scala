@@ -9,7 +9,7 @@ import
   org.nlogo.core.{ Color, Pen }
 
 import
-  scalaz.NonEmptyList
+  org.nlogo.tortoise.compiler.utils.NonEmptyList
 
 import
   TortoiseSymbol.{ JsDeclare, JsStatement, JsRequire }
@@ -86,7 +86,7 @@ object PlotCompiler {
     }
 
     private def showPlotErrors(es: NonEmptyList[Exception]): ErrorAlert =
-      ErrorAlert(es.map(_.getMessage).list.toList)
+      ErrorAlert(es.map(_.getMessage).toList)
 
     def renderPen(compiledPen: CompiledPen): PlotComponentRendition = {
       def constructNewPen(pen: Pen)(compilation: UpdateableCompilation): SuccessfulComponent = {
@@ -107,7 +107,7 @@ object PlotCompiler {
         }}"
 
       def showPenErrors(pen: Pen)(ces: NonEmptyList[Exception]): ErrorAlert =
-        ErrorAlert(pen.display +: ces.map(_.getMessage).list.toList)
+        ErrorAlert(pen.display +: ces.map(_.getMessage).toList)
 
       compiledPen.updateableCompilation.fold(showPenErrors(compiledPen.pen), constructNewPen(compiledPen.pen))
     }

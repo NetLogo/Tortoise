@@ -13,9 +13,8 @@ import
     StringInput.{ CommandLabel, StringLabel, ReporterLabel }
 
 import
-  scalaz.{ Scalaz, Validation, NonEmptyList, ValidationNel },
-    Validation.FlatMap.ValidationFlatMapRequested,
-    Scalaz.ToValidationOps
+  org.nlogo.tortoise.compiler.utils.{ NonEmptyList, Validation },
+    Validation.{ ValidationOps, ValidationNel }
 
 import
   TortoiseJson.{ JsArray, JsBool, JsDouble, JsInt, JsNull, JsObject, JsString }
@@ -63,7 +62,7 @@ object WidgetRead {
   implicit object tortoiseJs2OptionString extends JsonReader[TortoiseJson, Option[String]] {
     override def read(key: String, json: Option[TortoiseJson]): ValidationNel[String, Option[String]] =
       json.map( j =>
-          apply(j).leftMap(value => NonEmptyList(s"$value is an invalid value for $key")))
+          apply(j).left.map(value => NonEmptyList(s"$value is an invalid value for $key")))
             .getOrElse(None.successNel)
 
     def apply(t: TortoiseJson): ValidationNel[String, Option[String]] =
@@ -78,7 +77,7 @@ object WidgetRead {
   implicit object tortoiseJs2OptionChar extends JsonReader[TortoiseJson, Option[Char]] {
     override def read(key: String, json: Option[TortoiseJson]): ValidationNel[String, Option[Char]] =
       json.map(j =>
-          apply(j).leftMap(value => NonEmptyList(s"$value is an invalid value for $key")))
+          apply(j).left.map(value => NonEmptyList(s"$value is an invalid value for $key")))
             .getOrElse(None.successNel)
 
     def apply(t: TortoiseJson): ValidationNel[String, Option[Char]] =
@@ -92,7 +91,7 @@ object WidgetRead {
   implicit object tortoiseJs2OptionInt extends JsonReader[TortoiseJson, Option[Int]] {
     override def read(key: String, json: Option[TortoiseJson]): ValidationNel[String, Option[Int]] =
       json.map(j =>
-          apply(j).leftMap(value => NonEmptyList(s"$value is an invalid value for $key")))
+          apply(j).left.map(value => NonEmptyList(s"$value is an invalid value for $key")))
             .getOrElse(None.successNel)
 
     def apply(t: TortoiseJson): ValidationNel[String, Option[Int]] =

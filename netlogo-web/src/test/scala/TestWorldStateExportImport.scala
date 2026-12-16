@@ -17,8 +17,8 @@ class TestWorldStateExportImport extends SimpleSuite {
     val input = Source.fromFile("resources/test/models/ExtensionStateTest.nlogox")
     val nlogo = input.mkString
     input.close()
-    CompiledModel.fromNlogoXMLContents(nlogo, compiler) valueOr
-      ((nel) => throw new Exception(s"This test is seriously borked: ${nel.list.toList.mkString}"))
+    CompiledModel.fromNlogoXMLContents(nlogo, compiler).fold(
+      (nel) => throw new Exception(s"This test is seriously borked: ${nel.toList.mkString}"), identity)
   }
 
   test("exportValue works for the basics") { fixture =>
@@ -29,8 +29,8 @@ class TestWorldStateExportImport extends SimpleSuite {
       end
     """
     val exportValueModel = Model(code = exportValueCode, widgets = List(View.square(1)))
-    val compiledModel = CompiledModel.fromModel(exportValueModel, compiler) valueOr
-      ((nel) => throw new Exception(s"This test is seriously borked: ${nel.list.toList.mkString}"))
+    val compiledModel = CompiledModel.fromModel(exportValueModel, compiler).fold(
+      (nel) => throw new Exception(s"This test is seriously borked: ${nel.toList.mkString}"), identity)
     fixture.eval(compiledModel.compiledCode)
 
     val evalCmd = (command) =>
@@ -63,8 +63,8 @@ class TestWorldStateExportImport extends SimpleSuite {
 
   test("array-only objects don't blow up") { fixture =>
     val arrayModel = Model(code = "extensions [array export-the import-a] globals [x y z]", widgets = List(View.square(1)))
-    val compiledModel = CompiledModel.fromModel(arrayModel, compiler) valueOr
-      ((nel) => throw new Exception(s"This test is seriously borked: ${nel.list.toList.mkString}"))
+    val compiledModel = CompiledModel.fromModel(arrayModel, compiler).fold(
+      (nel) => throw new Exception(s"This test is seriously borked: ${nel.toList.mkString}"), identity)
     fixture.eval(compiledModel.compiledCode)
 
     evalModel("random-seed 10210", compiledModel.compileRawCommand)
@@ -173,8 +173,8 @@ to test-directed-link
 end
 """
     val linkModel = Model(code = linkCode, widgets = List(View.square(1)))
-    val compiledModel = CompiledModel.fromModel(linkModel, compiler) valueOr
-      ((nel) => throw new Exception(s"This test is seriously borked: ${nel.list.toList.mkString}"))
+    val compiledModel = CompiledModel.fromModel(linkModel, compiler).fold(
+      (nel) => throw new Exception(s"This test is seriously borked: ${nel.toList.mkString}"), identity)
     fixture.eval(compiledModel.compiledCode)
     evalModel("test-directed-link", compiledModel.compileRawCommand)
     assert("(link 1 0)" == evalModel("(word one-of links)", compiledModel.compileReporter))
@@ -195,8 +195,8 @@ to setup
 end
 """
     val gisModel      = Model(code = gisCode, widgets = List(View.square(5)))
-    val compiledModel = CompiledModel.fromModel(gisModel, compiler) valueOr
-      ((nel) => throw new Exception(s"This test is seriously borked: ${nel.list.toList.mkString}"))
+    val compiledModel = CompiledModel.fromModel(gisModel, compiler).fold(
+      (nel) => throw new Exception(s"This test is seriously borked: ${nel.toList.mkString}"), identity)
     fixture.eval(compiledModel.compiledCode)
     evalModel("setup", compiledModel.compileRawCommand)
 
@@ -225,7 +225,7 @@ end
     evalModel(netlogo, model.compileReporter)
 
   private def evalModel(netlogo: String, evaluator: (String) => CompiledModel.CompileResult[String]): AnyRef = {
-    val result = evaluator(netlogo) valueOr ((nel) => throw new Exception(nel.list.toList.mkString))
+    val result = evaluator(netlogo).fold( (nel) => throw new Exception(nel.toList.mkString), identity)
     engine.eval(result)
   }
 

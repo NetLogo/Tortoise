@@ -6,8 +6,6 @@ val nlDependencyVersion       = "7.0.4-dd5baf4"
 
 val parserJsDependencyVersion = "0.4.0-dd5baf4"
 
-val scalazVersion             = "7.2.36"
-
 val playJsonVersion           = "2.10.6"
 
 val commonSettings =
@@ -26,7 +24,6 @@ val commonSettings =
       "org.nlogo"            %  "netlogoheadless" % nlDependencyVersion,
       "org.graalvm.polyglot" %  "polyglot"        % "25.0.2",
       "org.graalvm.polyglot" %  "js-community"    % "25.0.2",
-      "org.scalaz"           %% "scalaz-core"     % scalazVersion,
       "com.typesafe.play"    %% "play-json"       % playJsonVersion,
       "com.lihaoyi"          %% "scalatags"       % "0.12.0"   % "test",
       "org.scalatest"        %% "scalatest"       % "3.2.16"   % "test",
@@ -111,8 +108,7 @@ lazy val compiler = CrossProject("compiler", file("compiler"))(JSPlatform, JVMPl
       Seq(
         "com.lihaoyi"       %   "utest"       % "0.7.11" cross ScalaJSCrossVersion.binary,
         "org.nlogo"         %   "parser-js"   % parserJsDependencyVersion cross ScalaJSCrossVersion.binary,
-        "com.typesafe.play" %%% "play-json"   % playJsonVersion,
-        "org.scalaz"        %%% "scalaz-core" % scalazVersion)
+        "com.typesafe.play" %%% "play-json"   % playJsonVersion)
     }
   )
 
@@ -141,8 +137,6 @@ recompileWhenExtensionsChange := {
 lazy val macros = CrossProject("macros", file("macros"))(JSPlatform, JVMPlatform).crossType(CrossType.Pure).
   settings(commonSettings: _*).
   settings(
-    libraryDependencies ++= Seq(
-      "org.scalaz"     %% "scalaz-core"   % scalazVersion),
     (Compile / compile) := ((Compile / compile) dependsOn (root / recompileWhenExtensionsChange)).value
   )
 

@@ -10,8 +10,7 @@ import
                  , Pen, Plot, Slider, Switch, TextBox, View, Widget }
 
 import
-  scalaz.{ Scalaz, ValidationNel },
-    Scalaz.ToValidationOps
+  org.nlogo.tortoise.compiler.utils.Validation.{ ValidationOps, ValidationNel }
 
 import
   scala.language.implicitConversions

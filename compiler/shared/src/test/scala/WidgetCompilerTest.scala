@@ -22,9 +22,8 @@ import
   org.scalatest.funsuite.AnyFunSuite
 
 import
-  scalaz.{ NonEmptyList, Scalaz, std, ValidationNel },
-    Scalaz.ToValidationOps,
-    std.option.optionSyntax._
+  org.nlogo.tortoise.compiler.utils.{ NonEmptyList, Validation },
+    Validation.{ ValidationOps, ValidationNel }
 
 import
   WidgetCompilation.{ CompiledStringV, SliderCompilation, SourceCompilation }
@@ -48,10 +47,10 @@ class WidgetCompilerTest extends AnyFunSuite {
     "reporter"            -> "globalVar()")
 
   def compileCommand(logo: String): CompiledStringV =
-    commandMap.get(logo).toSuccess(NonEmptyList(new Exception("WidgetCompilerTest: Did not get one of our pre-approved commands to 'compile'.")))
+    commandMap.get(logo).toRight(NonEmptyList(new Exception("WidgetCompilerTest: Did not get one of our pre-approved commands to 'compile'.")))
 
   def compileReporter(logo: String): CompiledStringV =
-    reporterMap.get(logo).toSuccess(NonEmptyList(new Exception("WidgetCompilerTest: Did not get one of our pre-approved reporters to 'compile'.")))
+    reporterMap.get(logo).toRight(NonEmptyList(new Exception("WidgetCompilerTest: Did not get one of our pre-approved reporters to 'compile'.")))
 
   def compileWidgets(ws: Widget*): Seq[CompiledWidget] =
     new WidgetCompiler(compileCommand, compileReporter).compileWidgets(ws)
@@ -74,7 +73,7 @@ class WidgetCompilerTest extends AnyFunSuite {
       compiledWidget.widgetCompilation.fold(
         es =>
           errors.forall(
-            name => es.list.toList.exists(_.getMessage.contains(name))),
+            name => es.toList.exists(_.getMessage.contains(name))),
         _  => fail("compilation should have failed")))
     ()
   }
@@ -154,12 +153,12 @@ class WidgetCompilerTest extends AnyFunSuite {
        .fold(
          _ => fail("expected plot compilation to succeed, pen compilation to fail"),
          { pwc =>
-            assert(pwc.compiledPens.forall(_.updateableCompilation.isFailure))
+            assert(pwc.compiledPens.forall(_.updateableCompilation.isLeft))
             assert(
               pwc.compiledPens.head.updateableCompilation.fold(
                 es =>
                   Seq("pen", "pen-abc", "setup").forall(
-                    name => es.list.toList.exists(_.getMessage.contains(name))),
+                    name => es.toList.exists(_.getMessage.contains(name))),
                 _  => fail("compilation should have failed")))
          })
    }
@@ -224,9 +223,9 @@ class WidgetCompilerTest extends AnyFunSuite {
 
   test("a failing widget reports the source location and field of the error") {
     val failure: ValidationNel[Exception, WidgetCompilation] =
-      NonEmptyList[Exception](
+      Left(NonEmptyList[Exception](
         new WidgetCompilerException( "monitor 'foo' - monitor.reporter: Expected reporter", 4, 9, ""
-                                   , "monitor", "foo", "reporter")).failure[WidgetCompilation]
+                                   , "monitor", "foo", "reporter")))
     val widgetJsObject = formatWidget(compiledWidget(failure))
     val compilationFailure = Map(
       "compilation" -> JsObject(fields(
@@ -245,11 +244,11 @@ class WidgetCompilerTest extends AnyFunSuite {
     import WidgetCompiler.ValidationContextualizer
 
     val failure: CompiledStringV =
-      NonEmptyList[Exception](new CompilerException("Expected reporter", 4, 9, "")).failure[String]
+      Left(NonEmptyList[Exception](new CompilerException("Expected reporter", 4, 9, "")))
     val contextualized = failure.contextualizeError("monitor", "foo", "reporter")
 
     contextualized.fold(
-      es => es.list.toList.head match {
+      es => es.toList.head match {
         case we: WidgetCompilerException =>
           assert(we.start       == 4)
           assert(we.end         == 9)
@@ -268,15 +267,15 @@ class WidgetCompilerTest extends AnyFunSuite {
   test("a failing turtle button reports offsets against its own source") {
     val askWrapper = "ifelse count turtles = 0 [ stop ] [ ask turtles [ "
     val failInWrapper = (_: String) =>
-      NonEmptyList[Exception](
+      Left(NonEmptyList[Exception](
         new CompilerException("Nothing named FOOBAR here", askWrapper.length, askWrapper.length + 6, "")
-      ).failure[String]
+      ))
 
     val compiled =
       new WidgetCompiler(failInWrapper, compileReporter).compileWidgets(Seq(turtleButtonWidget)).head
 
     compiled.widgetCompilation.fold(
-      es => es.list.toList.head match {
+      es => es.toList.head match {
         case we: WidgetCompilerException => assert(we.start == 0 && we.end == 6)
         case other                       => fail(s"expected a WidgetCompilerException, got: $other")
       },

@@ -14,8 +14,7 @@ import org.scalatest.OneInstancePerTest
 import org.scalatest.funsuite.AnyFunSuite
 
 import
-  scalaz.{ Scalaz, ValidationNel },
-    Scalaz.ToValidationOps
+  org.nlogo.tortoise.compiler.utils.Validation.{ ValidationOps, ValidationNel }
 
 class PlotCompilerTest extends AnyFunSuite with OneInstancePerTest {
 

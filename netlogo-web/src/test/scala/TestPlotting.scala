@@ -569,7 +569,7 @@ trait PlottingHelpers {
     val input = Source.fromFile("models/Sample Models/Social Science/Economics/Wealth Distribution.nlogox")
     val nlogo = input.mkString
     input.close()
-    CompiledModel.fromNlogoXMLContents(nlogo, compiler) valueOr ((nel) => throw new Exception(s"This test is seriously borked: ${nel.list.toList.mkString}"))
+    CompiledModel.fromNlogoXMLContents(nlogo, compiler).fold( (nel) => throw new Exception(s"This test is seriously borked: ${nel.toList.mkString}"), identity)
   }
 
   protected object Plots {
@@ -678,7 +678,7 @@ trait PlottingHelpers {
     evalNL(netlogo, model.compileRawCommand)
 
   private def evalNL(netlogo: String, evaluator: (String) => CompiledModel.CompileResult[String])(implicit engine: GraalJS): AnyRef = {
-    val result = evaluator(netlogo) valueOr ((nel) => throw new Exception(nel.list.toList.mkString))
+    val result = evaluator(netlogo).fold( (nel) => throw new Exception(nel.toList.mkString), identity)
     engine.eval(result)
   }
 

@@ -9,10 +9,8 @@ import
   scala.reflect.ClassTag
 
 import
-  scalaz.{ syntax, Scalaz, NonEmptyList, Validation, ValidationNel },
-    Validation.FlatMap.ValidationFlatMapRequested,
-    Scalaz.ToValidationOps,
-    syntax.std.option._
+  org.nlogo.tortoise.compiler.utils.{ NonEmptyList, Validation },
+    Validation.{ ValidationOps, ValidationNel }
 
 import
   TortoiseJson.{ JsArray, JsBool, JsDouble, JsInt, JsObject, JsString }
@@ -87,7 +85,7 @@ trait JsonReader[T <: TortoiseJson, S] extends (T => ValidationNel[String, S]) {
   override def apply(json: T): ValidationNel[String, S]
 
   def read(key: String, json: Option[T]): ValidationNel[String, S] =
-    json.toSuccess(NonEmptyList(s"could not find key $key")).flatMap(apply)
+    json.toRight(NonEmptyList(s"could not find key $key")).flatMap(apply)
 
   protected def incompatibleClass(from: Class[?], to: Class[?]): ValidationNel[String, S] =
     s"could not convert ${from.getSimpleName} to ${to.getSimpleName}".failureNel
@@ -119,16 +117,12 @@ object JsonReader extends LowPriorityImplicitReaders {
     new RichJsArray(json)
 
   abstract class JsonSequenceReader[T] extends JsonReader[TortoiseJson, Seq[T]] {
-    import scalaz.{ std, syntax },
-      syntax.traverse._,
-      std.list._
-
     def nonArrayErrorString(json: TortoiseJson): String
     def convertElem(json: TortoiseJson): ValidationNel[String, T]
 
     def apply(json: TortoiseJson): ValidationNel[String, Seq[T]] =
       json match {
-        case JsArray(elems) => elems.map(convertElem).toList.sequence
+        case JsArray(elems) => Validation.sequence(elems.map(convertElem))
         case other          => nonArrayErrorString(other).failureNel[Seq[T]]
       }
   }

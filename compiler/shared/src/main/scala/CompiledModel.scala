@@ -9,8 +9,7 @@ import org.nlogo.parse.CompilerUtilities
 
 import org.nlogo.tortoise.compiler.xml.TortoiseModelLoader
 
-import scalaz.{ Scalaz, ValidationNel }
-import scalaz.Scalaz.ToValidationOps
+import org.nlogo.tortoise.compiler.utils.Validation.{ ValidationOps, ValidationNel }
 
 case class CompiledModel(
   compiledCode:         String = "",
@@ -71,7 +70,7 @@ object CompiledModel {
       catch {
         case e: RuntimeException => e.failureNel
       }
-    validation.leftMap(_.map(ex => ex: Exception))
+    validation.left.map(_.map(ex => ex: Exception))
   }
 
   def fromNlogoXMLContents(contents: String, compiler: Compiler, extraWidgets: Seq[Widget] = Seq())
@@ -83,7 +82,7 @@ object CompiledModel {
       } catch {
         case e: RuntimeException => e.failureNel
       }
-    validation.leftMap(_.map(ex => ex: Exception))
+    validation.left.map(_.map(ex => ex: Exception))
   }
 
   def fromCode(netlogoCode: String, compiler: Compiler)

@@ -6,7 +6,7 @@ import
   JsonLibrary.{ toTortoise, toNative }
 
 import
-  scalaz.Scalaz.ToValidationOps
+  org.nlogo.tortoise.compiler.utils.Validation.ValidationOps
 
 import
   TortoiseJson.{ fields, JsNull, JsObject, JsString }
@@ -28,13 +28,13 @@ object WidgetToJsonTest extends TestSuite {
           assert(json == widget.toJsonObj)
 
           val deserializedWidget = readWidget(json)
-          assert(deserializedWidget.isSuccess)
+          assert(deserializedWidget.isRight)
           assert(deserializedWidget.getOrElse(null) == widget)
 
           val roundTripSerialized = toTortoise(toNative(json)).asInstanceOf[JsObject]
           val readObject = readWidget(roundTripSerialized)
 
-          assert(readObject.isSuccess)
+          assert(readObject.isRight)
           assert(readObject.getOrElse(null).toJsonObj == json)
           assert(widget.successNel[String] ==
             readWidget(widget.toJsonObj.asInstanceOf[JsObject]))

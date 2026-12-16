@@ -25,10 +25,8 @@ import scala.reflect.ClassTag
 import scala.scalajs.js
 import scala.scalajs.js.annotation.{ JSExport, JSExportTopLevel }
 
-import scalaz.{ NonEmptyList, Validation, ValidationNel }
-import scalaz.std.list._
-import scalaz.Scalaz.ToValidationOps
-import scalaz.Validation.FlatMap.ValidationFlatMapRequested
+import org.nlogo.tortoise.compiler.utils.{ NonEmptyList, Validation }
+import org.nlogo.tortoise.compiler.utils.Validation.{ ValidationOps, ValidationNel }
 
 // scalastyle:off number.of.methods
 @JSExportTopLevel("BrowserCompiler")
@@ -56,17 +54,17 @@ class BrowserCompiler {
     val compilationResult =
       for {
         tortoiseReq      <- readNative[JsObject](compilationRequest)
-        parsedRequest    <- CompilationRequest.read(tortoiseReq).leftMap(_.map(FailureString.apply))
+        parsedRequest    <- CompilationRequest.read(tortoiseReq).left.map(_.map(FailureString.apply))
         optionalSections =  lastCompiledModel.map( (m) => m.compilation.model.optionalSections ).getOrElse(Seq())
         model            =  parsedRequest.toModel.copy(optionalSections = optionalSections)
-        compiledModel    =  CompiledModel.fromModel(model, compiler).leftMap(_.map(ex => ex: Exception))
+        compiledModel    =  CompiledModel.fromModel(model, compiler).left.map(_.map(ex => ex: Exception))
         compilation      <- transformErrorsAndUpdateModel(
           compiledModel,
           compileExtras(parsedRequest.allCommands, parsedRequest.allReporters)
         )
       } yield compilation
 
-    val compiledRequest = compilationResult.leftMap(_.map(fail => fail: TortoiseFailure))
+    val compiledRequest = compilationResult.left.map(_.map(fail => fail: TortoiseFailure))
 
     JsonLibrary.toNative(compiledRequest.toJsonObj)
 
@@ -80,12 +78,12 @@ class BrowserCompiler {
       for {
         commands      <- readArray[String](commandJson, "commands")
         tortoiseReq   <- readNative[JsObject](compilationRequest)
-        parsedRequest <- CompilationRequest.read(tortoiseReq).leftMap(_.map(FailureString.apply))
+        parsedRequest <- CompilationRequest.read(tortoiseReq).left.map(_.map(FailureString.apply))
         compiledModel =  CompiledModel.fromNlogoContents(contents, compiler, parsedRequest.widgets)
         compilation   <- transformErrorsAndUpdateModel(compiledModel, compileExtras(commands, Seq()))
       } yield compilation
 
-    JsonLibrary.toNative(compilationResult.leftMap(_.map(fail => fail: TortoiseFailure)).toJsonObj)
+    JsonLibrary.toNative(compilationResult.left.map(_.map(fail => fail: TortoiseFailure)).toJsonObj)
 
   }
 
@@ -102,7 +100,7 @@ class BrowserCompiler {
   def convertNlogoToXML(contents: String): NativeJson = {
     val compileResult = CompiledModel.fromNlogoContents(contents, compiler)
     val xmlResult     = compileResult.map( (c) => { TortoiseModelLoader.write(c.model) })
-    val xmlTortoiseErrorsResult = xmlResult.leftMap(_.map {
+    val xmlTortoiseErrorsResult = xmlResult.left.map(_.map {
       case e: CompilerException => FailureCompilerException(e): TortoiseFailure
       case e: Exception         => FailureException        (e): TortoiseFailure
     })
@@ -116,12 +114,12 @@ class BrowserCompiler {
       for {
         commands      <- readArray[String](commandJson, "commands")
         tortoiseReq   <- readNative[JsObject](compilationRequest)
-        parsedRequest <- CompilationRequest.read(tortoiseReq).leftMap(_.map(FailureString.apply))
+        parsedRequest <- CompilationRequest.read(tortoiseReq).left.map(_.map(FailureString.apply))
         compiledModel =  CompiledModel.fromNlogoXMLContents(contents, compiler, parsedRequest.widgets)
         compilation   <- transformErrorsAndUpdateModel(compiledModel, compileExtras(commands, Seq()))
       } yield compilation
 
-    JsonLibrary.toNative(compilationResult.leftMap(_.map(fail => fail: TortoiseFailure)).toJsonObj)
+    JsonLibrary.toNative(compilationResult.left.map(_.map(fail => fail: TortoiseFailure)).toJsonObj)
 
   }
 
@@ -135,12 +133,12 @@ class BrowserCompiler {
     val source =
       for {
         tortoiseReq      <- readNative[JsObject](exportRequest)
-        parsedRequest    <- ExportRequest.read(tortoiseReq).leftMap(_.map(FailureString.apply))
+        parsedRequest    <- ExportRequest.read(tortoiseReq).left.map(_.map(FailureString.apply))
         optionalSections =  lastCompiledModel.map( (m) => m.compilation.model.optionalSections ).getOrElse(Seq())
         model            =  parsedRequest.toModel.copy(optionalSections = optionalSections)
       } yield TortoiseModelLoader.write(model)
 
-    JsonLibrary.toNative(source.leftMap(_.map(fail => fail: TortoiseFailure)).toJsonObj)
+    JsonLibrary.toNative(source.left.map(_.map(fail => fail: TortoiseFailure)).toJsonObj)
 
   }
 
@@ -158,7 +156,7 @@ class BrowserCompiler {
 
     def conv[E, T](t: ValidationNel[E, T])
                   (f: (E) => TortoiseFailure): ValidationNel[TortoiseFailure, T] =
-      t.leftMap(_.map(f))
+      t.left.map(_.map(f))
 
     def convStr[T](t: ValidationNel[String, T]) =
       conv(t)(x => FailureException(new Exception(x)))
@@ -178,7 +176,7 @@ class BrowserCompiler {
       results.fold(
         es => JsObject(fields(
           "success" -> JsBool(false),
-          "result"  -> JsArray(es.list.toList.map((f: TortoiseFailure) => f.toJsonObj)))),
+          "result"  -> JsArray(es.toList.map((f: TortoiseFailure) => f.toJsonObj)))),
         success => JsObject(fields(
           "success" -> JsBool(true),
           "result"  -> JsString(success)))
@@ -337,21 +335,15 @@ class BrowserCompiler {
     updateCompilation:           (CompiledModel, ModelCompilation) => ModelCompilation = (_, b) => b
   ): ValidationNel[TortoiseFailure, ModelCompilation] = {
 
-    val compiledModelWithFailures = compiledModelWithExceptions.leftMap(_.map {
+    val compiledModelWithFailures = compiledModelWithExceptions.left.map(_.map {
       case e: CompilerException => FailureCompilerException(e): TortoiseFailure
       case e: Exception         => FailureException        (e): TortoiseFailure
     })
 
-    val compilation = compiledModelWithFailures.map(compiledModel => {
+    compiledModelWithFailures.map(compiledModel => {
       lastCompiledModel = Some(compiledModel)
       updateCompilation(compiledModel, ModelCompilation.fromCompiledModel(compiledModel))
     })
-    val validatedCompilation = Validation.fromTryCatchThrowable[ValidationNel[TortoiseFailure, ModelCompilation], Throwable](compilation)
-
-    validatedCompilation.fold(
-      error => (FailureException(error): TortoiseFailure).failureNel[ModelCompilation],
-      success => success
-    )
 
   }
 
@@ -362,9 +354,9 @@ class BrowserCompiler {
 
     readNative[JsArray](native).orElse(defaultError.failureNel).flatMap {
       arr =>
-        val validations = arr.elems.map(e => JsonReader.read(e)(using ev).bimap(_.map(FailureString.apply), List(_)))
-        validations.foldLeft(List.empty[A].successNel[FailureString])(_ +++ _).leftMap(_.map(fail => fail: TortoiseFailure))
-    }.leftMap(_.map(fail => fail: TortoiseFailure))
+        val validations = arr.elems.map(e => JsonReader.read(e)(using ev).left.map(_.map(FailureString.apply)))
+        Validation.sequence(validations).left.map(_.map(fail => fail: TortoiseFailure))
+    }.left.map(_.map(fail => fail: TortoiseFailure))
 
   }
 
@@ -377,7 +369,7 @@ class BrowserCompiler {
   }
 
   private def readNative[A](n: NativeJson)(implicit ev: JsonReader[TortoiseJson, A]): ValidationNel[TortoiseFailure, A] =
-    JsonReader.read(toTortoise(n))(using ev).leftMap(_.map(s => FailureString(s)))
+    JsonReader.read(toTortoise(n))(using ev).left.map(_.map(s => FailureString(s)))
 
 }
 
@@ -393,7 +385,7 @@ object BrowserCompiler {
       compileResult.fold(
         es => JsObject(fields(
           "success" -> JsBool(false),
-          "result"  -> JsArray(es.list.toList.map((e: Exception) => e.toJsonObj)))),
+          "result"  -> JsArray(es.toList.map((e: Exception) => e.toJsonObj)))),
       success => JsObject(fields(
         "success" -> JsBool(true),
         "result" -> JsString(success))))
@@ -418,7 +410,7 @@ object BrowserCompiler {
     private def failureJson(failures: NonEmptyList[TortoiseFailure]): JsObject =
       JsObject(fields(
         "success" -> JsBool(false),
-        "result"  -> JsArray(failures.list.toList.map(_.toJsonObj))))
+        "result"  -> JsArray(failures.toList.map(_.toJsonObj))))
 
     private def successJson(success: String): JsObject =
       JsObject(fields("result" -> JsString(success)))
@@ -436,7 +428,7 @@ object BrowserCompiler {
     private def failureJson(failures: NonEmptyList[TortoiseFailure]): JsObject =
       JsObject(fields(
         "success" -> JsBool(false),
-        "result"  -> JsArray(failures.list.toList.map(_.toJsonObj))))
+        "result"  -> JsArray(failures.toList.map(_.toJsonObj))))
   }
 
   implicit object compilation2JsonWriter extends JsonWriter[ModelCompilation] {
@@ -449,7 +441,7 @@ object BrowserCompiler {
     // the CompiledModel result so we can avoid looking at 5 different success keys
     JsonWriter.convert(
       modelCompilationV.fold(
-      errors => ModelCompilation(model = errors.failure, "", "", Seq()),
+      errors => ModelCompilation(model = Left(errors), "", "", Seq()),
       success => success))
 
   implicit def exportResult2Json(exportResult: ValidationNel[TortoiseFailure, String]): JsonWritable =

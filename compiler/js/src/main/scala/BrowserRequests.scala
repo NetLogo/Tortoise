@@ -48,8 +48,7 @@ private[tortoise] trait RequestSharedImplicits {
   }
 
   import JsonReader.JsonSequenceReader
-  import scalaz.ValidationNel
-  import scalaz.Scalaz.ToValidationOps
+  import org.nlogo.tortoise.compiler.utils.Validation.{ ValidationOps, ValidationNel }
 
   implicit val tortoiseJs2ExternalResources: JsonSequenceReader[ExternalResource] = new JsonSequenceReader[ExternalResource] {
     def convertElem(json: TortoiseJson): ValidationNel[String, ExternalResource] =

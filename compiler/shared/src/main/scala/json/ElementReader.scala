@@ -12,9 +12,11 @@ import
   TortoiseJson.{ JsInt, JsObject, JsString }
 
 import
-  scalaz.{ syntax, Scalaz, Validation, ValidationNel },
-    Scalaz.ToValidationOps,
-    syntax.nel._
+  org.nlogo.tortoise.compiler.utils.{ NonEmptyList, Validation },
+    Validation.{ ValidationOps, ValidationNel }
+
+import
+  scala.util.Try
 
 object ElementReader {
   type ElementV = ValidationNel[String, Element]
@@ -22,7 +24,7 @@ object ElementReader {
   implicit object tortoiseJs2SeqInt extends JsonSequenceReader[Int] {
     def convertElem(json: TortoiseJson): ValidationNel[String, Int] =
       json match {
-        case JsInt(i) => i.success
+        case JsInt(i) => i.successNel
         case other    =>
           s"Expected all coordinates to be ints, found $other".failureNel
       }
@@ -35,9 +37,9 @@ object ElementReader {
       val colorRegex = """rgba\((\d+), (\d+), (\d+), ([.0-9]+)\)""".r
       json match {
         case JsString(colorRegex(rawR, rawG, rawB, rawA)) =>
-          Validation.fromTryCatchNonFatal(
+          Try(
             RgbColor(rawR.toInt, rawG.toInt, rawB.toInt, (rawA.toDouble * 255.0).toInt)
-          ).leftMap(e => s"problem deserializing RGBA color value: ${e.getMessage}".wrapNel)
+          ).toEither.left.map(e => NonEmptyList(s"problem deserializing RGBA color value: ${e.getMessage}"))
         case _ => s"could not convert $json to RGBA color".failureNel
       }
     }
