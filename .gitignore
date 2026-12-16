@@ -32,6 +32,7 @@ npm-debug.log
 # LLM
 .claude/
 CLAUDE.md
+AGENTS.md
 
 # other
 /.ensime
