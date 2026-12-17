@@ -177,6 +177,17 @@ object WidgetCompiler {
         None
     }
 
+  def sources(widgets: Seq[Widget]): (Seq[String], Seq[String]) = {
+    val commands  = scala.collection.mutable.ArrayBuffer[String]()
+    val reporters = scala.collection.mutable.ArrayBuffer[String]()
+    def record(into: scala.collection.mutable.ArrayBuffer[String])(logo: String): CompiledStringV = {
+      into += logo
+      Right("")
+    }
+    new WidgetCompiler(record(commands), record(reporters)).compileWidgets(widgets)
+    (commands.distinct.toSeq, reporters.distinct.toSeq)
+  }
+
   val monitorRenames = Map(
     "compiledSource" -> "reporter")
 

@@ -12,7 +12,8 @@ import
       ProcedureDefinition,
       Program,
       SourceWrapping,
-      StructureResults
+      StructureResults,
+      Widget
     },
       FrontEndInterface.{ ProceduresMap, NoProcedures },
     parse.FrontEnd
@@ -20,6 +21,8 @@ import
 import
   org.nlogo.tortoise.compiler.utils.{ NonEmptyList, Validation },
     Validation.{ ValidationOps, ValidationNel }
+
+import scala.util.control.NonFatal
 
 import CompilerFlags.WidgetPropagation
 import TortoiseSymbol.JsStatement
@@ -179,8 +182,11 @@ class Compiler {
     val compiledWidgets =
       {
         val flags             = compilerFlags.copy(propagationStyle = WidgetPropagation)
-        val compileStoppableV = validate(s => compileCommands(s, procedures, program)(using flags)) andThen (_.left.map(_.map(ex => ex: Exception)))
-        val compileReporterV  = validate(s => compileReporter(s, procedures, program))              andThen (_.left.map(_.map(ex => ex: Exception)))
+        val batch             = compileWidgetBatch(model.widgets, procedures, program, flags)
+        val compileStoppable  = (s: String) => batch.commands.getOrElse(s, compileCommands(s, procedures, program)(using flags))
+        val compileReporterB  = (s: String) => batch.reporters.getOrElse(s, compileReporter(s, procedures, program))
+        val compileStoppableV = validate(compileStoppable) andThen (_.left.map(_.map(ex => ex: Exception)))
+        val compileReporterV  = validate(compileReporterB) andThen (_.left.map(_.map(ex => ex: Exception)))
         new WidgetCompiler(compileStoppableV, compileReporterV).compileWidgets(model.widgets)
       }
 
@@ -254,8 +260,6 @@ class Compiler {
     val footer  = SourceWrapping.getFooter(commands)
     val wrapped = s"$header$logo$footer"
 
-    implicit val procContext = ProcedureContext(!raw, Seq())
-
     val (defs, _) =
       SourceRebaser.rebasing(header.length) {
         frontEnd.frontEnd(
@@ -266,12 +270,21 @@ class Compiler {
         )
       }
 
+    generate(defs.head, commands, raw, header.length)
+
+  }
+
+  private def generate(definition: ProcedureDefinition, commands: Boolean, raw: Boolean, offset: Int)
+    (implicit compilerFlags: CompilerFlags): String = {
+
+    implicit val procContext = ProcedureContext(!raw, Seq())
+
     val pd = SourceRebaser(MultiAssignTransformer(
       if (compilerFlags.optimizationsEnabled)
-        Optimizer(defs.head)
+        Optimizer(definition)
       else
-        defs.head
-    ), header.length)
+        definition
+    ), offset)
 
     implicit val context =
       CompilerContext(agentContext = AgentContext.fromAgentClassString(pd.procedure.agentClassString))
@@ -282,6 +295,60 @@ class Compiler {
       handlers.reporter(pd.statements.stmts(1).args(0))
 
   }
+
+  private[compiler] case class WidgetBatch(commands: Map[String, String], reporters: Map[String, String])
+
+  // This is an optimization for compilation speed.  Instead of compiling each widget one at a time, we batch them together.
+  // -Jeremy B December 2026
+  private[compiler] def compileWidgetBatch(widgets: Seq[Widget], oldProcedures: ProceduresMap, program: Program, commandFlags: CompilerFlags)
+    (implicit compilerFlags: CompilerFlags): WidgetBatch = {
+
+    val (commandSources, reporterSources) = WidgetCompiler.sources(widgets)
+    val snippets =
+      (commandSources.map((_, true)) ++ reporterSources.map((_, false))).zipWithIndex.map {
+        case ((logo, commands), i) => WidgetSnippet(logo, commands, s"__tortoise-widget-$i")
+      }
+    val starts = snippets.scanLeft(0)( (start, snippet) => start + snippet.wrapped.length + 1 )
+
+    val compiled =
+      parseWidgetBatch(snippets, oldProcedures, program).toSeq.flatMap {
+        (defs) =>
+          snippets.lazyZip(defs).lazyZip(starts).flatMap {
+            (snippet, pd, start) =>
+              val flags = if (snippet.commands) commandFlags else compilerFlags
+              try Some(snippet -> generate(pd, snippet.commands, raw = false, start + snippet.header.length)(using flags))
+              catch { case _: CompilerException => None }
+          }
+      }
+
+    WidgetBatch(
+      compiled.collect { case (snippet, js) if  snippet.commands => snippet.logo -> js }.toMap
+    , compiled.collect { case (snippet, js) if !snippet.commands => snippet.logo -> js }.toMap
+    )
+
+  }
+
+  private case class WidgetSnippet(logo: String, commands: Boolean, name: String) {
+    val header  = SourceWrapping.getHeader(AgentKind.Observer, commands).replaceFirst("__evaluator", name)
+    val wrapped = s"$header$logo${SourceWrapping.getFooter(commands)}"
+  }
+
+  private def parseWidgetBatch(snippets: Seq[WidgetSnippet], oldProcedures: ProceduresMap, program: Program)
+    : Option[Seq[ProcedureDefinition]] =
+    if (snippets.isEmpty)
+      None
+    else
+      try {
+        val source    = snippets.map(_.wrapped).mkString("\n")
+        val (defs, _) = frontEnd.frontEnd(source, oldProcedures = oldProcedures, program = program, extensionManager = extensionManager)
+        // A snippet with an `end` in it could sneak its own procedures in, so make sure we got back exactly ours.
+        val namesMatch =
+          defs.length == snippets.length &&
+            defs.zip(snippets).forall { case (pd, snippet) => pd.procedure.name.equalsIgnoreCase(snippet.name) }
+        if (namesMatch) Some(defs) else None
+      } catch {
+        case NonFatal(_) => None
+      }
 
   private def resolveModelConfig: JsStatement = {
     val js =
