@@ -104,8 +104,6 @@ check absenceOfPackageCycles > 1 in org.nlogo.tortoise.*
 
 [stdlib-s] = scala.App* scala.Serializable scala.Predef* scala.collection.* scala.reflect.* scala.Function* scala.UninitializedFieldError scala.util.control.Exception* scala.Array* scala.LowPriorityImplicits scala.package$ scala.util.Properties$ scala.Option* scala.Tuple* scala.Product* scala.util.DynamicVariable scala.runtime.* scala.math.* scala.None* scala.Some* scala.MatchError scala.util.Left* scala.util.Right* scala.util.Either* scala.io.* scala.sys.package* scala.sys.process* scala.Console* scala.PartialFunction* scala.util.matching.Regex* scala.Enumeration* scala.Proxy* scala.FallbackArrayBuilding scala.util.Sorting* scala.StringContext scala.text.Document scala.util.Try*
 
-[json4s] = org.json4s.*
-
 [play-json] = play.api.libs.json.*
 
 [scalajs-js] = scala.scalajs.js.*

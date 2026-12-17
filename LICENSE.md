@@ -24,6 +24,5 @@ See below for links to each license.
 
 | Library Name         | License                                                               |
 | -------------------- | ------------                                                          |
-| json4s               | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.html) |
 | mori                 | [Eclipse Public License](https://www.eclipse.org/legal/epl-v10.html)  |
 
