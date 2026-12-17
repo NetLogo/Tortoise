@@ -23,6 +23,19 @@ jobs:
 
       - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
 
+      # Maven Central rate limits the shared runner IPs (HTTP 429), so we cache dependencies across runs, keyed on the
+      # build definition.  Only `build` saves it, the other jobs just restore it so they don't race to save.
+      # -Jeremy B December 2026
+      - uses: actions/cache@6f8efc29b200d32929f49075959781ed54ec270c # v3
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-deps-${{ hashFiles('*.sbt', '*/*.sbt', 'project/*.scala', 'project/build.properties') }}
+          restore-keys: |
+            sbt-deps-
+
       - uses: graalvm/setup-graalvm@bef4b0e916c7dd079bf60fb95d49139f67e32c5f # v1
         with:
           java-version: '25'
@@ -101,6 +114,16 @@ jobs:
           restore-keys: |
             ${{ github.sha }}-${{ github.run_id }}-
 
+      - uses: actions/cache/restore@6f8efc29b200d32929f49075959781ed54ec270c # v3
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-deps-${{ hashFiles('*.sbt', '*/*.sbt', 'project/*.scala', 'project/build.properties') }}
+          restore-keys: |
+            sbt-deps-
+
       - uses: graalvm/setup-graalvm@bef4b0e916c7dd079bf60fb95d49139f67e32c5f # v1
         with:
           java-version: '25'
@@ -135,6 +158,16 @@ jobs:
           key: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ${{ github.sha }}-${{ github.run_id }}-
+
+      - uses: actions/cache/restore@6f8efc29b200d32929f49075959781ed54ec270c # v3
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-deps-${{ hashFiles('*.sbt', '*/*.sbt', 'project/*.scala', 'project/build.properties') }}
+          restore-keys: |
+            sbt-deps-
 
       - uses: graalvm/setup-graalvm@bef4b0e916c7dd079bf60fb95d49139f67e32c5f # v1
         with:
@@ -171,6 +204,16 @@ jobs:
           key: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ${{ github.sha }}-${{ github.run_id }}-
+
+      - uses: actions/cache/restore@6f8efc29b200d32929f49075959781ed54ec270c # v3
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-deps-${{ hashFiles('*.sbt', '*/*.sbt', 'project/*.scala', 'project/build.properties') }}
+          restore-keys: |
+            sbt-deps-
 
       - uses: graalvm/setup-graalvm@bef4b0e916c7dd079bf60fb95d49139f67e32c5f # v1
         with:
@@ -209,6 +252,16 @@ jobs:
           restore-keys: |
             ${{ github.sha }}-${{ github.run_id }}-
 
+      - uses: actions/cache/restore@6f8efc29b200d32929f49075959781ed54ec270c # v3
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-deps-${{ hashFiles('*.sbt', '*/*.sbt', 'project/*.scala', 'project/build.properties') }}
+          restore-keys: |
+            sbt-deps-
+
       - uses: graalvm/setup-graalvm@bef4b0e916c7dd079bf60fb95d49139f67e32c5f # v1
         with:
           java-version: '25'
@@ -239,6 +292,16 @@ jobs:
           key: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ${{ github.sha }}-${{ github.run_id }}-
+
+      - uses: actions/cache/restore@6f8efc29b200d32929f49075959781ed54ec270c # v3
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-deps-${{ hashFiles('*.sbt', '*/*.sbt', 'project/*.scala', 'project/build.properties') }}
+          restore-keys: |
+            sbt-deps-
 
       - uses: graalvm/setup-graalvm@bef4b0e916c7dd079bf60fb95d49139f67e32c5f # v1
         with:
@@ -275,6 +338,16 @@ jobs:
           key: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ${{ github.sha }}-${{ github.run_id }}-
+
+      - uses: actions/cache/restore@6f8efc29b200d32929f49075959781ed54ec270c # v3
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-deps-${{ hashFiles('*.sbt', '*/*.sbt', 'project/*.scala', 'project/build.properties') }}
+          restore-keys: |
+            sbt-deps-
 
       - uses: graalvm/setup-graalvm@bef4b0e916c7dd079bf60fb95d49139f67e32c5f # v1
         with:
