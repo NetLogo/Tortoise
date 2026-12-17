@@ -11,7 +11,7 @@ import
   JsOps.{ jsArrayString, sanitizeNil, thunkifyFunction, thunkifyProcedure }
 
 import
-  org.nlogo.core.{ Button, CompilerException, Monitor, Pen, Plot, Slider, Widget }
+  org.nlogo.core.{ Button, CompilerException, Dump, Monitor, Pen, Plot, Slider, Widget }
 
 import
   org.nlogo.tortoise.compiler.utils.CompilerErrors
@@ -28,9 +28,15 @@ import
 
 
 class WidgetCompiler(
-  compileCommand:  String => CompiledStringV,
-  compileReporter: String => CompiledStringV
+  compileCommand:       String => CompiledStringV,
+  compileReporterFully: String => CompiledStringV
 ) {
+
+  // Most slider bounds are plain numbers, and they waste time going through a full front-end compile.
+  // So we skip that and format the number the same way the compiler formats a literal.
+  // -Jeremy B December 2026
+  private def compileReporter(logo: String): CompiledStringV =
+    WidgetCompiler.numericLiteral(logo).map( (n) => Right(n) ).getOrElse(compileReporterFully(logo))
 
   def compileWidgets(widgets: Seq[Widget]): Seq[CompiledWidget] = {
     validatePlots(widgets)
@@ -156,6 +162,20 @@ class WidgetCompiler(
 
 object WidgetCompiler {
   type ExceptionValidation[T] = ValidationNel[Exception, T]
+
+  private val NumberPattern = """\s*-?\d+(\.\d+)?\s*""".r
+
+  private[compiler] def numericLiteral(logo: String): Option[String] =
+    logo match {
+      case NumberPattern(_) =>
+        val d = logo.trim.toDouble
+        if (math.abs(d) < 9007199254740992d)
+          Some(Dump.logoObject(Double.box(d), readable = true, exporting = false))
+        else
+          None
+      case _ =>
+        None
+    }
 
   val monitorRenames = Map(
     "compiledSource" -> "reporter")

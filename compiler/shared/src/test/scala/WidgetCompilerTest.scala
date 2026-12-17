@@ -29,7 +29,7 @@ import
   WidgetCompilation.{ CompiledStringV, SliderCompilation, SourceCompilation }
 
 import
-  WidgetCompiler.formatWidget
+  WidgetCompiler.{ formatWidget, numericLiteral }
 
 class WidgetCompilerTest extends AnyFunSuite {
   val commandMap = Map(
@@ -280,6 +280,34 @@ class WidgetCompilerTest extends AnyFunSuite {
         case other                       => fail(s"expected a WidgetCompilerException, got: $other")
       },
       _ => fail("compilation should have failed"))
+    ()
+  }
+
+  test("numeric literal shortcut matches the full compiler") {
+    val compiler = new Compiler()
+    Seq("0", "1", "1.0", "-5", "-0", "0.1", "0.25", "100", " 10 ", "1.5000", "3.14159", "123456789", "9007199254740991")
+      .foreach { (logo) =>
+        assert(numericLiteral(logo) == Some(compiler.compileReporter(logo)), s"for '$logo'")
+      }
+  }
+
+  test("numeric literal shortcut leaves everything else to the compiler") {
+    Seq("", "foo", "1e3", "1.", ".5", "- 5", "+5", "1 + 1", "(1)", "9007199254740992", "9007199254740993", "99999999999999999999")
+      .foreach { (logo) => assert(numericLiteral(logo).isEmpty, s"for '$logo'") }
+  }
+
+  test("numeric slider bounds don't go through the reporter compiler") {
+    val slider   = reporterSlider.copy(min = "1.0", max = "-5", step = "0.25")
+    val compiled = new WidgetCompiler(compileCommand, compileReporter).compileWidgets(Seq(slider)).head
+    compiled.widgetCompilation.fold(
+      es => fail(s"expected success: $es"),
+      {
+        case SliderCompilation(min, max, step) =>
+          assert(min  == "ProcedurePrims.rng.withAux(function() { return 1; })")
+          assert(max  == "ProcedurePrims.rng.withAux(function() { return -5; })")
+          assert(step == "ProcedurePrims.rng.withAux(function() { return 0.25; })")
+        case other => fail(s"expected a SliderCompilation, got: $other")
+      })
     ()
   }
 }
